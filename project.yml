@@ -1,0 +1,62 @@
+name: AutoClicker
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+targets:
+  AutoClicker:
+    type: application
+    platform: iOS
+    sources: [AutoClicker]
+    info:
+      path: AutoClicker/Info.plist
+      properties:
+        CFBundleDisplayName: 自动点击器终极版
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.autoclicker
+        TARGETED_DEVICE_FAMILY: "1,2"
+  AutoClickerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - AutoClickerUITests
+      - AutoClicker/Models.swift
+    info:
+      path: AutoClickerUITests/Info.plist
+      properties:
+        CFBundlePackageType: BNDL
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.autoclicker.uitests
+        TEST_TARGET_NAME: AutoClicker
+    dependencies:
+      - target: AutoClicker
+schemes:
+  AutoClicker:
+    build:
+      targets:
+        AutoClicker: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - AutoClickerUITests
