@@ -2,7 +2,7 @@ import Foundation
 import Combine
 import UIKit
 
-/// 鍏ㄥ眬鐘舵€侊紙瀵瑰簲瀹夊崜鐗?AppState.java 鐨勯潤鎬佸瓧娈碉級
+/// 全局状态（对应安卓版 AppState.java 的静态字段）
 final class AppState: ObservableObject {
     static let shared = AppState()
 
@@ -28,14 +28,15 @@ final class AppState: ObservableObject {
     @Published var globalEnabled = false
     @Published var overrideNotices: [String] = []
 
-    // 鐣岄潰鐘舵€?    @Published var barVisible = false
+    // 界面状态
+    @Published var barVisible = false
     @Published var barMinimized = false
     @Published var menuOpen = false
     @Published var opPanelId: String?
 
     private init() {}
 
-    // MARK: - 鐩爣鏃跺埢
+    // MARK: - 目标时刻
 
     func targetDesc() -> String {
         String(format: "%02d:%02d:%02d.%03d", targetHour, targetMinute, targetSecond, targetMillis)
@@ -93,27 +94,27 @@ final class AppState: ObservableObject {
         let mi = (v % 3600000) / 60000
         let s = (v % 60000) / 1000
         let milli = v % 1000
-        return String(format: "%d鏃?02d鍒?02d绉?%03d姣", h, mi, s, milli)
+        return String(format: "%d时%02d分%02d秒.%03d毫秒", h, mi, s, milli)
     }
 
-    // MARK: - 鍏ㄥ眬瑕嗙洊鎻愮ず
+    // MARK: - 全局覆盖提示
 
     func addOverrideNotice(_ idx: Int, _ what: String) {
-        let prefix = "搴忓彿\(idx) "
+        let prefix = "序号\(idx) "
         if let i = overrideNotices.firstIndex(where: { $0.hasPrefix(prefix) }) {
             if !overrideNotices[i].contains(what) {
-                overrideNotices[i] += "銆? + what
+                overrideNotices[i] += "、" + what
             }
             return
         }
-        overrideNotices.append("搴忓彿\(idx) \(what)宸叉敼鍔?)
+        overrideNotices.append("序号\(idx) \(what)已改动")
     }
 
     func clearOverrideNotices() {
         overrideNotices.removeAll()
     }
 
-    // MARK: - 缂栬緫褰撳墠鑴氭湰
+    // MARK: - 编辑当前脚本
 
     func setEditScript(_ s: Script) {
         currentEditScript = s
@@ -159,7 +160,7 @@ final class AppState: ObservableObject {
         return 0
     }
 
-    /// 鎷栧姩鐐逛綅锛歝lamp 鍒板睆骞曞唴锛堜笌杩愯鏈?clamps 涓€鑷达級
+    /// 拖动点位：clamp 到屏幕内（与运行期 clamps 一致）
     func moveMarker(_ opId: String, _ which: Int, _ p: CGPoint) {
         let size = UIScreen.main.bounds.size
         let x = min(max(Double(p.x), 1), Double(size.width) - 1)
